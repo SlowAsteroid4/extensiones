@@ -9,6 +9,8 @@ export const metadata: Metadata = {
 // A1 · Catálogo completo (H01): la clienta ve todos los tonos sin preguntar.
 // Vive fuera del grupo (catalogo) porque trae su propia portada y su propio pie
 // con WhatsApp; el layout del grupo le pondría un segundo botón debajo.
-export default function Catalogo() {
-  return <CatalogoDigital />;
+// ?forma=rizadas|onduladas|lacias llega desde la portada; otro valor se ignora.
+export default async function Catalogo(props: { searchParams: Promise<{ forma?: string | string[] }> }) {
+  const { forma } = await props.searchParams;
+  return <CatalogoDigital formaInicial={typeof forma === "string" ? forma : undefined} />;
 }
