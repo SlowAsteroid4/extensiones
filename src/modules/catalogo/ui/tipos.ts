@@ -13,7 +13,11 @@ export interface ProductoAPI {
   id: string;
   nombre_tono: string;
   slug: string;
+  /** clave del catálogo impreso; null si se capturó en el panel */
+  clave: string | null;
   familia_tono: string;
+  /** otros colores en los que también se busca */
+  familias_extra: string[];
   tipo: string;
   fotos: string[];
   categoria: { id: string; nombre: string; slug: string };

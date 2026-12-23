@@ -81,6 +81,7 @@ export function ConfirmacionCliente({ pedido }: { pedido: PedidoConfirmacion }) 
 
         <BotonWhatsApp
           size="lg"
+          contar={false}
           etiqueta="Coordinar entrega por WhatsApp"
           mensaje={`Hola, quiero coordinar la entrega de mi pedido ${pedido.folio}.`}
         />

@@ -171,7 +171,7 @@ export function ProductosLista() {
   const badges = (p: ProductoAdmin) => (
     <>
       {!p.activo && <Badge tone="unavailable">Desactivado</Badge>}
-      {stockTotal(p) === 0 && <Badge tone="sold-out">Agotado</Badge>}
+      {p.variantes.length > 0 && stockTotal(p) === 0 && <Badge tone="sold-out">Agotado</Badge>}
     </>
   );
 
@@ -284,10 +284,10 @@ export function ProductosLista() {
                       <span
                         className={[
                           "text-[12px] font-semibold",
-                          stockTotal(p) > 0 ? "text-text-muted" : "text-error",
+                          stockTotal(p) > 0 || p.variantes.length === 0 ? "text-text-muted" : "text-error",
                         ].join(" ")}
                       >
-                        · {stockTotal(p)} en stock
+                        {p.variantes.length ? `· ${stockTotal(p)} en stock` : "Precio por WhatsApp"}
                       </span>
                     </div>
                   )}
@@ -346,10 +346,10 @@ export function ProductosLista() {
                     <span
                       className={[
                         "text-[12px] font-medium",
-                        stockTotal(p) > 0 ? "text-text-muted" : "text-error",
+                        stockTotal(p) > 0 || p.variantes.length === 0 ? "text-text-muted" : "text-error",
                       ].join(" ")}
                     >
-                      {stockTotal(p)} en stock
+                      {p.variantes.length ? `${stockTotal(p)} en stock` : "Precio por WhatsApp"}
                     </span>
                   </div>
                   <Toggle checked={p.activo} onChange={() => setConfirmarToggle(p)} ariaLabel={`Activar ${p.nombre_tono}`} />

@@ -97,28 +97,30 @@ export function BarraAdmin({
   );
 }
 
-/* Navegación interna del panel (productos · pedidos · testimonios · volver a la tienda). */
-export function NavAdmin({ activa }: { activa: "productos" | "pedidos" | "testimonios" }) {
+/* Navegación interna del panel (productos · pedidos · clientas · testimonios · volver a
+   la tienda). En celular no caben los cuatro: la fila se desliza de lado. */
+export function NavAdmin({ activa }: { activa: "productos" | "pedidos" | "clientas" | "testimonios" }) {
   const enlaces = [
     { clave: "productos", href: "/admin/productos", etiqueta: "Productos" },
     { clave: "pedidos", href: "/admin/pedidos", etiqueta: "Pedidos" },
+    { clave: "clientas", href: "/admin/clientas", etiqueta: "Clientas" },
     { clave: "testimonios", href: "/admin/testimonios", etiqueta: "Testimonios" },
   ] as const;
   return (
-    <div className="flex items-center gap-2 border-b border-border bg-surface-muted px-4 py-2 lg:px-6">
+    <div className="flex items-center gap-2 overflow-x-auto border-b border-border bg-surface-muted px-4 py-2 lg:px-6">
       {enlaces.map((e) => (
         <NextLink
           key={e.clave}
           href={e.href}
           className={[
-            "rounded-pill px-3.5 py-1.5 text-[13px] font-semibold",
+            "shrink-0 rounded-pill px-3.5 py-1.5 text-[13px] font-semibold",
             activa === e.clave ? "bg-btn-primary text-white" : "text-text-muted hover:bg-superficie",
           ].join(" ")}
         >
           {e.etiqueta}
         </NextLink>
       ))}
-      <NextLink href="/catalogo" className="ml-auto text-[13px] font-semibold text-outline-text hover:underline">
+      <NextLink href="/catalogo" className="ml-auto shrink-0 text-[13px] font-semibold text-outline-text hover:underline">
         Ver la tienda
       </NextLink>
       <SelectorTema size={32} />

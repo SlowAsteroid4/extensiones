@@ -1936,6 +1936,117 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Contador de WhatsApp",
+      "item": [
+        {
+          "name": "Toque al botón de ayuda → 204",
+          "request": {
+            "method": "POST",
+            "description": "Cuenta un botón de WhatsApp. No guarda nada de quien toca.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"origen\": \"ayuda\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/toques",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "toques"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Origen desconocido → 400",
+          "request": {
+            "method": "POST",
+            "description": "Datos inválidos: no se guarda.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"origen\": \"otro\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/toques",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "toques"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resumen sin sesión de admin → 401",
+          "request": {
+            "method": "GET",
+            "description": "Corre sin cookies.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/toques",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "toques"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

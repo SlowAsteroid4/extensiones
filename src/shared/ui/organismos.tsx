@@ -5,6 +5,7 @@
 // ciruela, cero glassmorphism.
 import type { ReactNode } from "react";
 import NextLink from "next/link";
+import { compraEnLinea } from "@/shared/config/tienda";
 import { Icono } from "./icono";
 import { SelectorTema } from "./selector-tema";
 import { Boton, BotonIcono } from "./boton";
@@ -38,18 +39,20 @@ export function EncabezadoTienda({
         >
           <Icono name="user" size={20} />
         </NextLink>
-        <NextLink
-          href={cartHref}
-          aria-label="Carrito"
-          className="relative inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-primario shadow-[0_3px_10px_rgb(43_22_32_/_0.18)]"
-        >
-          <Icono name="cart" size={22} />
-          {cartCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-pill border-2 border-primario bg-inverso px-[5px] text-[11px] font-bold leading-none text-sobre-inverso">
-              {cartCount}
-            </span>
-          )}
-        </NextLink>
+        {compraEnLinea() && (
+          <NextLink
+            href={cartHref}
+            aria-label="Carrito"
+            className="relative inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-primario shadow-[0_3px_10px_rgb(43_22_32_/_0.18)]"
+          >
+            <Icono name="cart" size={22} />
+            {cartCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-pill border-2 border-primario bg-inverso px-[5px] text-[11px] font-bold leading-none text-sobre-inverso">
+                {cartCount}
+              </span>
+            )}
+          </NextLink>
+        )}
       </div>
     </header>
   );

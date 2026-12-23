@@ -5,11 +5,12 @@
 //   · fotos (hasta 12) vía uploader con requisitos exactos (mín 800×800, máx 5 MB);
 //     se persisten como data-URLs reducidas dentro de fotos[] (contrato cerrado:
 //     strings — no existe endpoint de subida de archivos)
-//   · variantes repetibles (agregar/quitar fila)
+//   · variantes repetibles (agregar/quitar fila) y OPCIONALES: sin ellas el tono
+//     sale en el catálogo con "Precio por WhatsApp"
 //   · falla de conexión → toast con reintento, cambios conservados
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FAMILIAS_TONO } from "@/shared/validacion/familias";
+import { etiquetaFamilia, FAMILIAS_TONO } from "@/shared/validacion/familias";
 import { pesosACentavos } from "@/shared/precio/formatear";
 import { Boton } from "@/shared/ui/boton";
 import { Divider, Label } from "@/shared/ui/datos";
@@ -123,6 +124,10 @@ export function ProductoForm({ inicial }: { inicial?: ProductoAdmin }) {
 
   const guardar = async () => {
     setErrores({});
+    // Una fila nueva en blanco es "sin precio todavía", no un error. Se quita
+    // también de la pantalla para que los errores por índice sigan cuadrando.
+    const llenas = filas.filter((f) => f.id || [f.largo, f.precio, f.existencias].some((v) => v.trim() !== ""));
+    setFilas(llenas);
     setGuardando(true);
     try {
       const respuesta = editando
@@ -132,10 +137,10 @@ export function ProductoForm({ inicial }: { inicial?: ProductoAdmin }) {
             body: JSON.stringify({
               ...cuerpoBase(),
               variantes: {
-                crear: filas.filter((f) => !f.id).map(filaAVariante),
-                actualizar: filas.filter((f) => f.id).map((f) => ({ id: f.id!, ...filaAVariante(f) })),
+                crear: llenas.filter((f) => !f.id).map(filaAVariante),
+                actualizar: llenas.filter((f) => f.id).map((f) => ({ id: f.id!, ...filaAVariante(f) })),
                 eliminar: (inicial.variantes ?? [])
-                  .filter((v) => !filas.some((f) => f.id === v.id))
+                  .filter((v) => !llenas.some((f) => f.id === v.id))
                   .map((v) => v.id),
               },
             }),
@@ -143,7 +148,7 @@ export function ProductoForm({ inicial }: { inicial?: ProductoAdmin }) {
         : await fetch("/api/admin/productos", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...cuerpoBase(), activo: true, variantes: filas.map(filaAVariante) }),
+            body: JSON.stringify({ ...cuerpoBase(), activo: true, variantes: llenas.map(filaAVariante) }),
           });
 
       if (respuesta.ok) {
@@ -218,7 +223,7 @@ export function ProductoForm({ inicial }: { inicial?: ProductoAdmin }) {
             <div className="flex flex-wrap gap-2">
               {FAMILIAS_TONO.map((f) => (
                 <Chip key={f} active={familia === f} onClick={() => setFamilia(f)}>
-                  {capitalizar(f)}
+                  {etiquetaFamilia(f)}
                 </Chip>
               ))}
             </div>
@@ -267,6 +272,9 @@ export function ProductoForm({ inicial }: { inicial?: ProductoAdmin }) {
 
           <div className="flex flex-col gap-2">
             <Label>Variantes (largo · precio · existencias)</Label>
+            <span className="text-[13px] font-medium text-text-muted">
+              Si aún no tienes el precio, déjalas vacías: el tono sale con “Precio por WhatsApp”.
+            </span>
             {filas.map((fila, indice) => (
               <FilaVarianteEditable
                 key={fila.clave}

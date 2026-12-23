@@ -44,6 +44,10 @@ model Producto {
   fotos        String[]
   categoria_id String
   activo       Boolean  @default(true)
+  // Clave del catálogo impreso ("LA-07"); null en lo capturado desde el panel.
+  clave          String?  @unique
+  // Otros colores en los que también se busca este tono (misma lista editable).
+  familias_extra String[] @default([])
 
   categoria Categoria       @relation(fields: [categoria_id], references: [id])
   variantes VarianteLargo[]
@@ -119,6 +123,17 @@ model PedidoItem {
   variante VarianteLargo @relation(fields: [variante_id], references: [id])
 
   @@id([pedido_id, variante_id])
+}
+
+// Contador de botones de WhatsApp: qué botón y qué tonos, NUNCA quién. Los ids
+// van sueltos (sin relación) para que el historial no estorbe al borrar productos.
+model ToqueWhatsApp {
+  id        String   @id @default(cuid())
+  creado_en DateTime @default(now())
+  origen    String
+  productos String[] @default([])
+
+  @@index([creado_en])
 }
 
 model Testimonio {

@@ -1,10 +1,19 @@
 import { crearPedido } from "@/modules/compra/pedidos";
 import { obtenerProveedorPasarela } from "@/modules/compra/pasarela";
+import { compraEnLinea } from "@/shared/config/tienda";
 import { auth } from "@/shared/auth/config";
 import { checkoutSchema } from "@/shared/validacion/schemas";
 
 // H05: checkout. Invitada (sin sesión) o identificada — cuenta_id SOLO del token.
 export async function POST(request: Request) {
+  // Esconder el carrito no basta: en modo catálogo el servidor tampoco vende.
+  if (!compraEnLinea()) {
+    return Response.json(
+      { error: "Por ahora los pedidos se hacen por WhatsApp." },
+      { status: 503 }
+    );
+  }
+
   let cuerpo: unknown;
   try {
     cuerpo = await request.json();

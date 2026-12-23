@@ -1,8 +1,18 @@
 // Dataset del seed T3 — determinista e importable, para que el unit test de
 // integridad cuente sobre la misma fuente que se inserta en la base.
 // Dinero en CENTAVOS de MXN. Ids fijos → upserts idempotentes.
-import { FAMILIAS_TONO, LARGOS_DISPONIBLES } from "../src/shared/validacion/familias";
+import { LARGOS_DISPONIBLES, type FamiliaTono } from "../src/shared/validacion/familias";
 import { slugificar } from "../src/shared/texto/slug";
+
+// Las 5 familias del piloto. No es FAMILIAS_TONO completa a propósito: la muestra
+// se queda fija aunque la lista editable crezca.
+export const FAMILIAS_SEED = [
+  "rubios",
+  "castaños",
+  "negros",
+  "rojizos",
+  "mechas",
+] as const satisfies readonly FamiliaTono[];
 
 export interface CategoriaSeed {
   id: string;
@@ -53,7 +63,7 @@ const TIPO_POR_CATEGORIA: Record<string, string> = {
 };
 
 // Nombres realistas de tono por familia — 15+15+14+14+14 = 72 productos (≥70).
-const NOMBRES_POR_FAMILIA: Record<(typeof FAMILIAS_TONO)[number], string[]> = {
+const NOMBRES_POR_FAMILIA: Record<(typeof FAMILIAS_SEED)[number], string[]> = {
   rubios: [
     "Rubio Platino Ártico",
     "Rubio Perla",
@@ -138,7 +148,7 @@ const NOMBRES_POR_FAMILIA: Record<(typeof FAMILIAS_TONO)[number], string[]> = {
   ],
 };
 
-const CODIGO_FAMILIA: Record<(typeof FAMILIAS_TONO)[number], string> = {
+const CODIGO_FAMILIA: Record<(typeof FAMILIAS_SEED)[number], string> = {
   rubios: "RUB",
   castaños: "CAS",
   negros: "NEG",
@@ -163,7 +173,7 @@ function construirProductos(): ProductoSeed[] {
   const productos: ProductoSeed[] = [];
   let iGlobal = 0;
 
-  for (const familia of FAMILIAS_TONO) {
+  for (const familia of FAMILIAS_SEED) {
     const nombres = NOMBRES_POR_FAMILIA[familia];
     const codigo = CODIGO_FAMILIA[familia];
 

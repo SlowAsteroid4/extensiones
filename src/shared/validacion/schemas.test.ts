@@ -18,7 +18,7 @@ import { MENSAJE_PASSWORD_CORTA, MENSAJE_PASSWORD_PERSONAL } from "./password";
 import { FAMILIAS_TONO } from "./familias";
 
 describe("familiaTonoSchema", () => {
-  it("acepta las 5 familias del piloto", () => {
+  it("acepta todas las familias de la lista editable", () => {
     for (const familia of FAMILIAS_TONO) {
       expect(familiaTonoSchema.parse(familia)).toBe(familia);
     }

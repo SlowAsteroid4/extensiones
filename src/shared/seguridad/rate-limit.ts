@@ -5,6 +5,7 @@
 //   · consulta de correo → 30 por IP / 10 min (ver `disponibilidad.ts`: el
 //               endpoint dice si un correo existe, así que el límite es lo que
 //               impide barrer una lista de correos)
+//   · contador de WhatsApp → 60 toques por IP / 10 min (que nadie lo infle)
 //
 // PILOTO: vive en memoria del proceso — se reinicia con el servidor y no se
 // comparte entre instancias. Suficiente según el encargo; para producción
@@ -54,12 +55,15 @@ const VENTANA_REGISTRO_MS = 60 * 60 * 1000;
 const MAX_ALTAS_POR_IP = 5;
 const VENTANA_CONSULTA_MS = 10 * 60 * 1000;
 const MAX_CONSULTAS_POR_IP = 30;
+const VENTANA_TOQUES_MS = 10 * 60 * 1000;
+const MAX_TOQUES_POR_IP = 60;
 
 // Singleton vía globalThis para sobrevivir el hot-reload de next dev.
 const globalConLimitador = globalThis as unknown as {
   limitadorLogin?: LimitadorIntentos;
   limitadorRegistro?: LimitadorIntentos;
   limitadorConsultaEmail?: LimitadorIntentos;
+  limitadorToques?: LimitadorIntentos;
 };
 
 export const limitadorLogin =
@@ -72,10 +76,14 @@ export const limitadorConsultaEmail =
   globalConLimitador.limitadorConsultaEmail ??
   new LimitadorIntentos(MAX_CONSULTAS_POR_IP, VENTANA_CONSULTA_MS);
 
+export const limitadorToques =
+  globalConLimitador.limitadorToques ?? new LimitadorIntentos(MAX_TOQUES_POR_IP, VENTANA_TOQUES_MS);
+
 if (process.env.NODE_ENV !== "production") {
   globalConLimitador.limitadorLogin = limitadorLogin;
   globalConLimitador.limitadorRegistro = limitadorRegistro;
   globalConLimitador.limitadorConsultaEmail = limitadorConsultaEmail;
+  globalConLimitador.limitadorToques = limitadorToques;
 }
 
 export const MENSAJE_LIMITE_REGISTRO =

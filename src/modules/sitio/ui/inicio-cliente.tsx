@@ -11,6 +11,7 @@ import { CardProducto, CardTestimonio } from "@/shared/ui/producto";
 import { useCarrito } from "@/modules/compra/ui/carrito-contexto";
 import { useFavoritos } from "@/modules/cuenta/ui/favoritos-contexto";
 import { etiquetaLargo, productoAgotado, varianteRepresentativa, type ProductoAPI, type TestimonioAPI } from "@/modules/catalogo/ui/tipos";
+import { ordenarParaPortada } from "@/modules/catalogo/ui/portada";
 import { EncabezadoSitio, PieSitio, BandaAyudaWhatsApp } from "./chrome";
 import { Seccion, Marbete, CabezaSeccion, BloqueFoto, TarjetaValor } from "./secciones";
 import { BotonWhatsApp } from "@/modules/catalogo/ui/boton-whatsapp";
@@ -71,7 +72,7 @@ function CatalogoDestacado() {
         if (!r.ok) throw new Error(`GET /api/productos → ${r.status}`);
         return r.json() as Promise<{ total: number; productos: ProductoAPI[] }>;
       })
-      .then((datos) => setEstado({ cargando: false, lista: datos.productos.slice(0, CANTIDAD_DESTACADOS), error: false }))
+      .then((datos) => setEstado({ cargando: false, lista: ordenarParaPortada(datos.productos).slice(0, CANTIDAD_DESTACADOS), error: false }))
       .catch(() => setEstado({ cargando: false, lista: [], error: true }));
     return () => control.abort();
   }, []);
@@ -109,7 +110,7 @@ function CatalogoDestacado() {
                   key={p.id}
                   name={p.nombre_tono}
                   largo={variante ? etiquetaLargo(variante.largo_pulgadas) : undefined}
-                  priceCentavos={variante?.precio_mxn ?? 0}
+                  priceCentavos={variante?.precio_mxn ?? null}
                   category={p.categoria.nombre}
                   categoryHref={`/categoria/${p.categoria.slug}`}
                   href={`/producto/${p.slug}`}

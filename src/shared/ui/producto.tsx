@@ -6,6 +6,7 @@
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import NextLink from "next/link";
+import { compraEnLinea } from "@/shared/config/tienda";
 import { formatearPrecioMXN } from "@/shared/precio/formatear";
 import { Badge } from "./datos";
 import { Divider, Enlace, Precio } from "./datos";
@@ -27,7 +28,8 @@ function fondoFoto(image?: string): CSSProperties | undefined {
 }
 
 /* ── ProductCard — foto + badge categoría + (Agotado) + corazón + tono +
-      largo + precio + "+". Card agotada: badge visible, sin acción de compra. ── */
+      largo + precio + "+". Card agotada: badge visible, sin acción de compra.
+      Sin precio (o en modo catálogo): "Precio por WhatsApp" y sin "+". ── */
 
 export function CardProducto({
   name,
@@ -44,7 +46,8 @@ export function CardProducto({
 }: {
   name: string;
   largo?: string;
-  priceCentavos: number;
+  /** null = el tono aún no tiene precio */
+  priceCentavos: number | null;
   category: string;
   categoryHref?: string;
   href: string;
@@ -54,6 +57,7 @@ export function CardProducto({
   onFavorite?: () => void;
   onAdd?: () => void;
 }) {
+  const conPrecio = compraEnLinea() && priceCentavos !== null;
   const badgeCategoria = (
     <Badge tone="category" className="max-w-full">
       <span className="truncate">{category}</span>
@@ -101,7 +105,7 @@ export function CardProducto({
             />
           </div>
         )}
-        {!soldOut && (
+        {!soldOut && conPrecio && (
           <div className="absolute bottom-2 right-2">
             <BotonIcono icon="plus" variant="solid" size="md" ariaLabel={`Agregar ${name}`} onClick={onAdd} />
           </div>
@@ -111,7 +115,11 @@ export function CardProducto({
         <h3 className="m-0 text-h3 font-bold text-text-strong">{name}</h3>
         {largo && <span className="text-[13px] font-medium text-text-muted">Largo {largo}</span>}
         <div className="mt-1.5">
-          <Precio centavos={priceCentavos} size="md" />
+          {conPrecio ? (
+            <Precio centavos={priceCentavos} size="md" />
+          ) : (
+            <span className="text-[13px] font-semibold text-text-muted">Precio por WhatsApp</span>
+          )}
         </div>
       </div>
     </div>
@@ -258,7 +266,7 @@ export function GrupoFiltros({
   const hayActivos = Object.values(selected).some((arr) => arr && arr.length > 0);
   return (
     <div>
-      {groups.map((g) => (
+      {groups.filter((g) => g.options.length > 0).map((g) => (
         <div key={g.key} className="mb-4">
           <div className="mb-2 text-eyebrow font-bold uppercase tracking-[0.08em] text-text-muted">{g.label}</div>
           <div className="flex flex-wrap gap-2">
@@ -340,9 +348,12 @@ export function FilaAccesoFiltros({
         <Chip active={(active.tipo ?? []).length > 0} onClick={onOpen}>
           Tipo
         </Chip>
-        <Chip active={(active.largo ?? []).length > 0} onClick={onOpen}>
-          Largo
-        </Chip>
+        {/* Sin largos capturados el filtro no tendría opciones. */}
+        {compraEnLinea() && (
+          <Chip active={(active.largo ?? []).length > 0} onClick={onOpen}>
+            Largo
+          </Chip>
+        )}
         <div className="ml-auto">
           <BotonIcono
             icon="filter"
@@ -411,18 +422,20 @@ export function BarraSuperior({
       )}
       <span className="flex-1 truncate text-h3 font-bold text-text-strong">{title}</span>
       <SelectorTema />
-      <NextLink
-        href={cartHref}
-        aria-label="Carrito"
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-superficie text-secundario"
-      >
-        <Icono name="cart" size={20} />
-        {cartCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill border-2 border-fondo bg-inverso px-[5px] text-[11px] font-bold leading-none text-sobre-inverso">
-            {cartCount}
-          </span>
-        )}
-      </NextLink>
+      {compraEnLinea() && (
+        <NextLink
+          href={cartHref}
+          aria-label="Carrito"
+          className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-superficie text-secundario"
+        >
+          <Icono name="cart" size={20} />
+          {cartCount > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill border-2 border-fondo bg-inverso px-[5px] text-[11px] font-bold leading-none text-sobre-inverso">
+              {cartCount}
+            </span>
+          )}
+        </NextLink>
+      )}
     </div>
   );
 }
@@ -459,7 +472,8 @@ export function GaleriaProducto({
           </span>
         )}
       </div>
-      <div className="flex gap-2">
+      {/* Con una sola foto, las miniaturas vacías parecen fotos rotas. */}
+      <div className={["gap-2", fotos.length > 1 ? "flex" : "hidden"].join(" ")}>
         {Array.from({ length: Math.max(fotos.length, 4) }).map((_, i) => (
           <button
             key={i}

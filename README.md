@@ -46,8 +46,27 @@ npm run simular-pago -- LS-XXXXXX --rechazado   # pendiente → rechazado
 ```
 
 Recarga la confirmación: el estado cambia, el stock se decrementa (solo al
-pagar) y el carrito se limpia únicamente en pago exitoso. El WhatsApp del
-layout usa `NEXT_PUBLIC_WHATSAPP_NUMERO` (si falta, el botón se oculta).
+pagar) y el carrito se limpia únicamente en pago exitoso.
+
+### Catálogo digital y compra en línea
+
+La tienda tiene dos modos, según `NEXT_PUBLIC_COMPRA_EN_LINEA`
+(`src/shared/config/tienda.ts`):
+
+- **Catálogo digital** (variable ausente o distinta de `si` — así sale a
+  producción): se ven los tonos sin precio y cada uno abre WhatsApp con el
+  mensaje escrito. Sin carrito: `/carrito` y `/checkout` mandan a `/catalogo` y
+  `POST /api/pedidos` responde 503.
+- **Compra en línea** (`si`): precios, carrito y pago. En local va encendida.
+
+El número de WhatsApp es el de la empresa y vive en ese mismo archivo, no en
+Vercel. Cada toque a un botón de WhatsApp se cuenta (`src/modules/toques/`) y la
+admin lo ve en `/admin/clientas`; no se guarda nada de quien toca.
+
+Los tonos del catálogo impreso se cargan con `npm run db:cargar-catalogo`: solo
+informa; con `-- --aplicar` escribe. Necesita `prisma/catalogo/tonos.json`
+(`[["Nombre", "Tape", "cd", "TA-07"], …]`), las fotos en
+`public/tonos/CLAVE.jpg` y la portada en `public/tonos/cortina.jpg`.
 
 ## Estructura
 
@@ -107,6 +126,12 @@ Fase 2 (T5):
   `GET|POST /api/admin/productos` · `PATCH /api/admin/productos/[id]` (incluye
   toggle `activo`) · `PATCH /api/admin/variantes/[id]` (existencias/precio) ·
   `GET|POST /api/admin/testimonios` · `PATCH|DELETE /api/admin/testimonios/[id]`
+
+Catálogo digital:
+
+- `POST /api/toques` (cuenta un botón de WhatsApp: `{origen, productos}`; sin
+  datos de quien toca; máx 60 por IP/10 min → 429) ·
+  `GET /api/admin/toques` (resumen, solo rol admin)
 
 Fase 3 (T9):
 
@@ -252,7 +277,7 @@ nunca en el repo. `.env.example` documenta cada una.
 | `MERCADOPAGO_ACCESS_TOKEN` | *(vacío)* | lo llena T10 |
 | `MERCADOPAGO_WEBHOOK_SECRET` | valor propio, no el fixture | verifica la firma HMAC del webhook |
 | `PWNED_PASSWORDS_CHECK` | `on` | contrasta contraseñas contra filtraciones al registrarse |
-| `NEXT_PUBLIC_WHATSAPP_NUMERO` | el número real de la tienda | CTA de WhatsApp. **Se incrusta en el bundle del navegador: nunca un secreto con prefijo `NEXT_PUBLIC_`** |
+| `NEXT_PUBLIC_COMPRA_EN_LINEA` | *(sin cargar)* | con `si` enciende precios, carrito y pago; sin ella la tienda es catálogo digital. **Se incrusta en el bundle del navegador: nunca un secreto con prefijo `NEXT_PUBLIC_`** |
 | `SENTRY_DSN` | DSN del proyecto en sentry.io | errores de servidor a Sentry (vacío = apagado) |
 | `NEXT_PUBLIC_SENTRY_DSN` | el mismo DSN | errores del navegador a Sentry (el DSN no es secreto: solo permite enviar eventos) |
 
