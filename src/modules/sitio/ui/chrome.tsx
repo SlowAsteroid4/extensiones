@@ -131,7 +131,7 @@ export function PieSitio() {
         <div className="flex flex-col gap-2.5">
           <span className="text-[18px] font-extrabold text-white">Lizzy &amp; Stephy</span>
           <p className="m-0 max-w-[320px] text-[14px] font-medium leading-[1.55] text-white/72">
-            Extensiones de cabello remy en los tonos y largos que ya conoces. Asesoría por WhatsApp cuando tengas
+            Extensiones de cabello en los tonos y largos que ya conoces. Asesoría por WhatsApp cuando tengas
             dudas de tono.
           </p>
         </div>
