@@ -29,11 +29,11 @@ const TONOS = [
 
 const beacon = vi.fn(() => true);
 
-function montar(productos = TONOS) {
+function montar(productos = TONOS, forma?: string) {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ total: productos.length, productos })));
   render(
     <ProveedorCarrito>
-      <CatalogoDigital />
+      <CatalogoDigital formaInicial={forma} />
     </ProveedorCarrito>
   );
 }
@@ -91,6 +91,23 @@ describe("CatalogoDigital", () => {
 
     fireEvent.click(screen.getByText("Quitar filtros"));
     expect(screen.getByText("3 tonos")).toBeDefined();
+  });
+
+  it("desde la portada abre en una forma, que junta varios tipos", async () => {
+    montar(TONOS, "lacias");
+    expect(await screen.findByText("2 tonos")).toBeDefined();
+    const tipos = within(screen.getByRole("group", { name: "Tipo de extensión" }));
+    fireEvent.click(tipos.getByText(/Curly crochet/));
+    expect(screen.getByText("1 tono")).toBeDefined();
+    expect(tipos.queryByRole("button", { name: "Lacias" })).toBeNull();
+    fireEvent.click(screen.getByText("Quitar filtros"));
+    expect(screen.getByText("3 tonos")).toBeDefined();
+  });
+
+  it("una forma que no existe se ignora", async () => {
+    montar(TONOS, "moradas");
+    expect(await screen.findByText("3 tonos")).toBeDefined();
+    expect(screen.queryByText("Quitar filtros")).toBeNull();
   });
 
   it("sin resultados ofrece preguntar con lo que buscó", async () => {

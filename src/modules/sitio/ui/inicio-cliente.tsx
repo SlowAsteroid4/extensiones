@@ -1,137 +1,196 @@
 "use client";
-// Inicio (landing de marketing): hero, propuesta de valor, catálogo
-// destacado (real, GET /api/productos recortado), testimonios (GET
-// /api/testimonios, sección oculta si vacía), historia (teaser) y ayuda por
-// WhatsApp. Portado de claude_design (site-inicio.jsx) a componentes reales
-// del DS + datos reales del backend (T4/T6).
+// Inicio (propuesta "Tres formas", dic-2026): se entra por la forma del cabello
+// y de ahí al catálogo. Las fotos son del catálogo de la tienda. Los testimonios
+// siguen viniendo de /api/testimonios y no salen mientras no haya.
 import { useEffect, useState } from "react";
-import { Esqueleto } from "@/shared/ui/feedback";
+import NextLink from "next/link";
 import { Boton } from "@/shared/ui/boton";
-import { CardProducto, CardTestimonio } from "@/shared/ui/producto";
-import { useCarrito } from "@/modules/compra/ui/carrito-contexto";
-import { useFavoritos } from "@/modules/cuenta/ui/favoritos-contexto";
-import { etiquetaLargo, productoAgotado, varianteRepresentativa, type ProductoAPI, type TestimonioAPI } from "@/modules/catalogo/ui/tipos";
-import { ordenarParaPortada } from "@/modules/catalogo/ui/portada";
-import { EncabezadoSitio, PieSitio, BandaAyudaWhatsApp } from "./chrome";
-import { Seccion, Marbete, CabezaSeccion, BloqueFoto, TarjetaValor } from "./secciones";
+import { CardTestimonio } from "@/shared/ui/producto";
+import { FORMAS } from "@/modules/catalogo/ui/formas";
+import { capitalizar, type TestimonioAPI } from "@/modules/catalogo/ui/tipos";
 import { BotonWhatsApp } from "@/modules/catalogo/ui/boton-whatsapp";
+import { EncabezadoSitio, PieSitio, BandaAyudaWhatsApp } from "./chrome";
+import { CabezaSeccion, Seccion } from "./secciones";
+import { useTonos, type TonosPorClave } from "./tonos";
+import estilos from "./sitio.module.css";
 
-const CANTIDAD_DESTACADOS = 4;
+const TURNO_MS = 4200;
 
-function Hero() {
-  return (
-    <Seccion bg="bg-surface-muted" pad="py-10 lg:py-16">
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
-        <div className="flex max-w-[520px] flex-col gap-5">
-          <Marbete>Extensiones de cabello</Marbete>
-          <h1 className="m-0 text-[32px] font-extrabold leading-[1.08] tracking-[-0.02em] text-text-strong sm:text-[40px] lg:text-[48px]">
-            Tu tono perfecto, en tu cabello
-          </h1>
-          <p className="m-0 text-[16px] font-medium leading-[1.6] text-text-muted">
-            Extensiones en negro, castaños, rubios, rojizos y colores de fantasía. Elige tu largo y encuentra el tono
-            que ya combina contigo.
-          </p>
-          <div className="mt-1 flex flex-wrap gap-3">
-            <Boton variant="primary" size="lg" iconRight="arrow-right" href="/catalogo">
-              Ver catálogo
-            </Boton>
-            <BotonWhatsApp etiqueta="¿Dudas de tono? Escríbenos" size="lg" fullWidth={false} />
-          </div>
-        </div>
-        <BloqueFoto
-          ratio="4 / 5"
-          foto="/tonos/inicio-tonos.jpg"
-          alt="Extensiones rizadas y onduladas en rubio, rosa, cobrizo y castaño"
-        />
-      </div>
-    </Seccion>
-  );
-}
+/** Un mismo nombre de tono en varios tipos: [tipo, clave]. */
+const COMPARABLES: readonly { nombre: string; en: readonly (readonly [string, string])[] }[] = [
+  { nombre: "Cobrizo Claro", en: [["lacias", "LA-07"], ["onduladas", "ON-03"], ["curly crochet", "CU-03"], ["clip lacia", "CL-11"]] },
+  { nombre: "Praline", en: [["lacias", "LA-31"], ["onduladas", "ON-31"], ["curly crochet", "CU-11"], ["clip lacia", "CL-12"]] },
+  { nombre: "Ombre Grey", en: [["lacias", "LA-25"], ["onduladas", "ON-10"], ["curly crochet", "CU-12"], ["clip ondulada", "CL-04"]] },
+  { nombre: "Cobrizo Oscuro", en: [["lacias", "LA-08"], ["onduladas", "ON-02"], ["curly crochet", "CU-02"], ["tape", "TA-05"]] },
+  { nombre: "Steel", en: [["lacias", "LA-22"], ["onduladas", "ON-05"], ["tape", "TA-02"], ["clip ondulada", "CL-05"]] },
+];
 
-function PropuestaValor() {
-  return (
-    <Seccion>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <TarjetaValor icon="check-circle" title="Para cada estilo" text="Lacias, onduladas, curly crochet, tape y de clip." />
-        <TarjetaValor icon="heart" title="Tonos que combinan" text="Negro, castaño y rubio para mezclar con tu color real." />
-        <TarjetaValor icon="whatsapp" title="Asesoría por WhatsApp" text="¿No sabes qué tono elegir? Te ayudamos a decidir." />
-      </div>
-    </Seccion>
-  );
-}
+const CINTA = [
+  "CU-03", "LA-42", "CL-03", "ON-27", "LA-06", "CU-05", "TA-05",
+  "CU-17", "LA-40", "CL-07", "TA-09", "CU-15", "LA-09", "ON-26",
+];
 
-function CatalogoDestacado() {
-  const { agregar } = useCarrito();
-  const favoritos = useFavoritos();
-  const [estado, setEstado] = useState<{ cargando: boolean; lista: ProductoAPI[]; error: boolean }>({
-    cargando: true,
-    lista: [],
-    error: false,
-  });
+const PASOS = [
+  { titulo: "Elige tus tonos", texto: "Márcalos en el catálogo. Pueden ser varios." },
+  { titulo: "Manda tu lista", texto: "El mensaje de WhatsApp ya va escrito con el nombre y la clave." },
+  { titulo: "Recibe tu precio", texto: "Te contestamos con precio, largos y disponibilidad." },
+];
+
+const fotoDe = (clave: string, tonos: TonosPorClave | null) => tonos?.get(clave)?.fotos[0] ?? `/tonos/${clave}.jpg`;
+
+/** Antes de saber qué hay en el catálogo se muestran todos; después, solo los que siguen. */
+const sigue = (clave: string, tonos: TonosPorClave | null) => !tonos || tonos.has(clave);
+
+function Portada({ tonos }: { tonos: TonosPorClave | null }) {
+  const [abierta, setAbierta] = useState(0);
+  const [turnando, setTurnando] = useState(true);
 
   useEffect(() => {
-    const control = new AbortController();
-    fetch(`/api/productos`, { signal: control.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error(`GET /api/productos → ${r.status}`);
-        return r.json() as Promise<{ total: number; productos: ProductoAPI[] }>;
-      })
-      .then((datos) => setEstado({ cargando: false, lista: ordenarParaPortada(datos.productos).slice(0, CANTIDAD_DESTACADOS), error: false }))
-      .catch(() => setEstado({ cargando: false, lista: [], error: true }));
-    return () => control.abort();
-  }, []);
+    if (!turnando || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const reloj = setInterval(() => {
+      if (!document.hidden) setAbierta((i) => (i + 1) % FORMAS.length);
+    }, TURNO_MS);
+    return () => clearInterval(reloj);
+  }, [turnando]);
 
-  const agregarAlCarrito = (p: ProductoAPI) => {
-    const variante = varianteRepresentativa(p);
-    if (!variante || variante.existencias === 0) return;
-    agregar({
-      variante_id: variante.id,
-      producto_slug: p.slug,
-      nombre_tono: p.nombre_tono,
-      largo: etiquetaLargo(variante.largo_pulgadas),
-      precio_mxn: variante.precio_mxn,
-      max_existencias: variante.existencias,
-      foto: p.fotos[0],
-    });
+  const abrir = (i: number) => {
+    setTurnando(false);
+    setAbierta(i);
   };
 
-  if (!estado.cargando && (estado.error || estado.lista.length === 0)) return null;
+  const cuantos = (tipos: readonly string[]) =>
+    tonos ? [...tonos.values()].filter((t) => tipos.includes(t.tipo)).length : null;
 
   return (
-    <Seccion id="catalogo" bg="bg-fondo">
-      <CabezaSeccion
-        eyebrow="Catálogo"
-        title="Tonos destacados"
-        sub="Cada tono existe en distintos largos; el precio varía por variante."
-      />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-        {estado.cargando
-          ? Array.from({ length: CANTIDAD_DESTACADOS }).map((_, i) => <Esqueleto key={i} variant="card" />)
-          : estado.lista.map((p) => {
-              const variante = varianteRepresentativa(p);
-              return (
-                <CardProducto
-                  key={p.id}
-                  name={p.nombre_tono}
-                  largo={variante ? etiquetaLargo(variante.largo_pulgadas) : undefined}
-                  priceCentavos={variante?.precio_mxn ?? null}
-                  category={p.categoria.nombre}
-                  categoryHref={`/categoria/${p.categoria.slug}`}
-                  href={`/producto/${p.slug}`}
-                  image={p.fotos[0]}
-                  soldOut={productoAgotado(p)}
-                  favorite={favoritos.esFavorito(p.id)}
-                  onFavorite={() => void favoritos.alternar(p.id, p.nombre_tono)}
-                  onAdd={() => agregarAlCarrito(p)}
-                />
-              );
-            })}
+    <section>
+      <div className={estilos.titulo}>
+        <h1>¿Rizado, ondulado o lacio?</h1>
+        <div>
+          <p>Empieza por la forma. Después eliges tu tono y te pasamos el precio por WhatsApp.</p>
+          <BotonWhatsApp etiqueta="¿Dudas de tono? Escríbenos" size="lg" fullWidth={false} />
+        </div>
       </div>
-      <div className="mt-8 flex justify-center">
-        <Boton variant="secondary" iconRight="arrow-right" href="/catalogo">
-          Ver catálogo completo
+      <div className={estilos.paneles} data-quieto={!turnando || undefined}>
+        {FORMAS.map((forma, i) => {
+          const total = cuantos(forma.tipos);
+          return (
+            <NextLink
+              key={forma.slug}
+              href={`/catalogo?forma=${forma.slug}`}
+              className={estilos.panel}
+              data-abierto={i === abierta || undefined}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") abrir(i);
+              }}
+              onFocus={() => abrir(i)}
+            >
+              {forma.fotos.map((foto) => (
+                // eslint-disable-next-line @next/next/no-img-element -- ya viene al tamaño justo
+                <img key={foto} src={foto} alt="" />
+              ))}
+              <span>
+                <b>{forma.nombre}</b>
+                <small>
+                  {capitalizar(forma.tipos.join(", ").replace(/, ([^,]*)$/, " y $1"))}
+                  {total !== null && `: ${total} ${total === 1 ? "tono" : "tonos"}`}
+                </small>
+              </span>
+            </NextLink>
+          );
+        })}
+      </div>
+      {turnando && (
+        <button type="button" className={estilos.detener} onClick={() => setTurnando(false)}>
+          Detener el movimiento
+        </button>
+      )}
+    </section>
+  );
+}
+
+function MismoTono({ tonos }: { tonos: TonosPorClave | null }) {
+  const [nombre, setNombre] = useState(COMPARABLES[0].nombre);
+  // Con menos de dos no hay nada que comparar.
+  const opciones = COMPARABLES.map((c) => ({ nombre: c.nombre, en: c.en.filter(([, clave]) => sigue(clave, tonos)) }))
+    .filter((c) => c.en.length > 1);
+  const elegido = opciones.find((c) => c.nombre === nombre) ?? opciones[0];
+  if (!elegido) return null;
+
+  return (
+    <Seccion>
+      <div className={estilos.cabeza}>
+        <h2>El mismo tono cambia con la forma</h2>
+        <p>Compáralo antes de decidir.</p>
+      </div>
+      <div className={estilos.opciones} role="group" aria-label="Tono">
+        {opciones.map((c) => (
+          <button key={c.nombre} type="button" aria-pressed={c === elegido} onClick={() => setNombre(c.nombre)}>
+            {c.nombre}
+          </button>
+        ))}
+      </div>
+      <div className={estilos.comparar}>
+        {elegido.en.map(([tipo, clave]) => (
+          <figure key={clave}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- las del panel son data-URLs */}
+            <img src={fotoDe(clave, tonos)} alt={`${elegido.nombre}, ${tipo}`} loading="lazy" />
+            <figcaption>{capitalizar(tipo)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </Seccion>
+  );
+}
+
+function BandaColores() {
+  return (
+    <section className={estilos.colores}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ya viene al tamaño justo */}
+      <img
+        src="/tonos/inicio-tonos.jpg"
+        alt="Extensiones rizadas y onduladas en rubio, rosa, cobrizo y castaño"
+        loading="lazy"
+      />
+      <div>
+        <h2>Del negro al rubio, y todo lo que hay en medio</h2>
+        <Boton variant="primary" size="lg" iconRight="arrow-right" href="/catalogo">
+          Ver catálogo
         </Boton>
       </div>
+    </section>
+  );
+}
+
+function Cinta({ tonos }: { tonos: TonosPorClave | null }) {
+  const claves = CINTA.filter((clave) => sigue(clave, tonos));
+  if (claves.length === 0) return null;
+  // Decorativa. Va dos veces para que la vuelta no se note.
+  return (
+    <div className={estilos.cinta} aria-hidden="true">
+      <div>
+        {[...claves, ...claves].map((clave, i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- las del panel son data-URLs
+          <img key={i} src={fotoDe(clave, tonos)} alt="" loading="lazy" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ComoSePide() {
+  return (
+    <Seccion>
+      <div className={estilos.cabeza}>
+        <h2>Cómo se pide</h2>
+      </div>
+      <ol className={estilos.pasos}>
+        {PASOS.map((p) => (
+          <li key={p.titulo}>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))}
+      </ol>
     </Seccion>
   );
 }
@@ -160,44 +219,19 @@ function Testimonios() {
   );
 }
 
-function HistoriaTeaser() {
-  return (
-    <Seccion>
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
-        <BloqueFoto
-          ratio="1 / 1"
-          foto="/tonos/inicio-ondas.jpg"
-          alt="Extensiones onduladas en rubio, rosa, castaño y perla"
-        />
-        <div className="flex flex-col gap-3.5">
-          <Marbete>Nuestra historia</Marbete>
-          <h2 className="m-0 text-[22px] font-extrabold tracking-[-0.01em] text-text-strong sm:text-[26px] lg:text-[30px]">
-            Detrás de Lizzy &amp; Stephy
-          </h2>
-          <p className="m-0 max-w-[480px] text-[15px] font-medium leading-[1.6] text-text-muted">
-            Elegimos extensiones de calidad y las ofrecemos en los tonos que más se piden, con asesoría cercana
-            cuando no sabes cuál elegir.
-          </p>
-          <div>
-            <Boton variant="secondary" iconRight="arrow-right" href="/sobre-nosotros">
-              Conoce nuestra historia
-            </Boton>
-          </div>
-        </div>
-      </div>
-    </Seccion>
-  );
-}
-
 export function InicioCliente() {
+  const tonos = useTonos();
   return (
     <div className="flex min-h-dvh flex-col">
       <EncabezadoSitio />
-      <Hero />
-      <PropuestaValor />
-      <CatalogoDestacado />
-      <Testimonios />
-      <HistoriaTeaser />
+      <main>
+        <Portada tonos={tonos} />
+        <MismoTono tonos={tonos} />
+        <BandaColores />
+        <Cinta tonos={tonos} />
+        <ComoSePide />
+        <Testimonios />
+      </main>
       <BandaAyudaWhatsApp />
       <PieSitio />
     </div>

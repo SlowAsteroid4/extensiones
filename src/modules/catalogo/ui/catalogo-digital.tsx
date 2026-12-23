@@ -16,6 +16,7 @@ import { SelectorTema } from "@/shared/ui/selector-tema";
 import { etiquetaFamilia, FAMILIAS_TONO } from "@/shared/validacion/familias";
 import type { OrigenToque } from "@/shared/validacion/toques";
 import estilos from "./catalogo-digital.module.css";
+import { formaPorSlug } from "./formas";
 import { ligaWhatsApp, MENSAJE_AYUDA, mensajeDeBusqueda, mensajeDeLista, mensajeDeTono } from "./mensajes";
 import { useMisTonos } from "./mis-tonos";
 import { FOTO_CORTINA, ordenarParaPortada, ordenarTipos, TONOS_CORTINA } from "./portada";
@@ -117,7 +118,7 @@ function Dialogo({
   );
 }
 
-export function CatalogoDigital() {
+export function CatalogoDigital({ formaInicial }: { formaInicial?: string }) {
   const conCompra = compraEnLinea();
   const { totalPiezas } = useCarrito();
   const { ids: misIds, alternar } = useMisTonos();
@@ -125,6 +126,9 @@ export function CatalogoDigital() {
   const [catalogo, setCatalogo] = useState<Catalogo>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
   const [busqueda, setBusqueda] = useState("");
+  // La forma (rizadas, onduladas, lacias) junta varios tipos; elegir un tipo la
+  // reemplaza.
+  const [forma, setForma] = useState(() => formaPorSlug(formaInicial));
   const [tipo, setTipo] = useState("");
   const [familia, setFamilia] = useState("");
   const [ventana, setVentana] = useState<Ventana>(null);
@@ -171,20 +175,26 @@ export function CatalogoDigital() {
     return tonos.filter(
       (t) =>
         (!texto || coincide(t, texto)) &&
+        (!forma || forma.tipos.includes(t.tipo)) &&
         (!tipo || t.tipo === tipo) &&
         (!familia || familiasDe(t).includes(familia))
     );
-  }, [tonos, busqueda, tipo, familia]);
+  }, [tonos, busqueda, forma, tipo, familia]);
 
   // Un tono guardado que ya no está en el catálogo simplemente no aparece.
   const elegidos = misIds.flatMap((id) => tonos.find((t) => t.id === id) ?? []);
-  const hayFiltros = busqueda.trim() !== "" || tipo !== "" || familia !== "";
+  const hayFiltros = busqueda.trim() !== "" || forma !== undefined || tipo !== "" || familia !== "";
   const cerrar = () => setVentana(null);
   const verTono = (t: ProductoAPI) => setVentana({ tipo: "tono", id: t.id });
 
+  const elegirTipo = (opcion: string) => {
+    setForma(undefined);
+    setTipo(opcion);
+  };
+
   const quitarFiltros = () => {
     setBusqueda("");
-    setTipo("");
+    elegirTipo("");
     setFamilia("");
   };
 
@@ -380,9 +390,14 @@ export function CatalogoDigital() {
             <div className={estilos.filtros}>
               <div className={estilos.ancho}>
                 <div className={estilos.fila} role="group" aria-label="Tipo de extensión">
-                  <button type="button" className={estilos.chip} aria-pressed={tipo === ""} onClick={() => setTipo("")}>
+                  <button type="button" className={estilos.chip} aria-pressed={tipo === "" && !forma} onClick={() => elegirTipo("")}>
                     Todos
                   </button>
+                  {forma && (
+                    <button type="button" className={estilos.chip} aria-pressed={true} onClick={() => elegirTipo("")}>
+                      {forma.nombre}
+                    </button>
+                  )}
                   {tipos.map((opcion) => {
                     const deEsteTipo = tonos.filter((t) => t.tipo === opcion);
                     return (
@@ -391,7 +406,7 @@ export function CatalogoDigital() {
                         type="button"
                         className={estilos.chip}
                         aria-pressed={tipo === opcion}
-                        onClick={() => setTipo(tipo === opcion ? "" : opcion)}
+                        onClick={() => elegirTipo(tipo === opcion ? "" : opcion)}
                       >
                         <Foto tono={deEsteTipo[0]} alt="" />
                         {capitalizar(opcion)} <small>{deEsteTipo.length}</small>
