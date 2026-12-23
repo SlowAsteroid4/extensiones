@@ -57,14 +57,20 @@ export function CabezaSeccion({
   );
 }
 
-/* Placeholder de foto (rayas diagonales de marca) — mismo patrón que .foto-placeholder. */
+/* Bloque de foto. Sin `foto` (o si no carga) quedan las rayas de marca, igual que
+   .foto-placeholder; `label` solo se ve en ese caso. */
 export function BloqueFoto({
   ratio = "1 / 1",
   label = "Foto",
+  foto,
+  alt = "",
   className = "",
 }: {
   ratio?: string;
   label?: string;
+  /** ruta en /public */
+  foto?: string;
+  alt?: string;
   className?: string;
 }) {
   return (
@@ -72,9 +78,14 @@ export function BloqueFoto({
       className={["foto-placeholder relative overflow-hidden rounded-2xl", className].join(" ")}
       style={{ aspectRatio: ratio }}
     >
-      <span className="absolute bottom-4 left-4 text-[11px] font-bold uppercase tracking-[0.08em] text-text-subtle">
-        {label}
-      </span>
+      {foto ? (
+        // eslint-disable-next-line @next/next/no-img-element -- ya viene al tamaño justo
+        <img src={foto} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <span className="absolute bottom-4 left-4 text-[11px] font-bold uppercase tracking-[0.08em] text-text-subtle">
+          {label}
+        </span>
+      )}
     </div>
   );
 }

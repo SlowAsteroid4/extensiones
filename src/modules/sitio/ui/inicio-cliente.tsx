@@ -28,8 +28,8 @@ function Hero() {
             Tu tono perfecto, en tu cabello
           </h1>
           <p className="m-0 text-[16px] font-medium leading-[1.6] text-text-muted">
-            Extensiones 100% cabello remy en negro, castaños y rubios. Elige tu largo y encuentra el tono que ya
-            combina contigo.
+            Extensiones en negro, castaños, rubios, rojizos y colores de fantasía. Elige tu largo y encuentra el tono
+            que ya combina contigo.
           </p>
           <div className="mt-1 flex flex-wrap gap-3">
             <Boton variant="primary" size="lg" iconRight="arrow-right" href="/catalogo">
@@ -38,7 +38,11 @@ function Hero() {
             <BotonWhatsApp etiqueta="¿Dudas de tono? Escríbenos" size="lg" fullWidth={false} />
           </div>
         </div>
-        <BloqueFoto ratio="4 / 5" label="Foto de campaña" />
+        <BloqueFoto
+          ratio="4 / 5"
+          foto="/tonos/inicio-tonos.jpg"
+          alt="Extensiones rizadas y onduladas en rubio, rosa, cobrizo y castaño"
+        />
       </div>
     </Seccion>
   );
@@ -48,7 +52,7 @@ function PropuestaValor() {
   return (
     <Seccion>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <TarjetaValor icon="check-circle" title="100% cabello remy" text="Extensiones naturales, teñibles y termorresistentes." />
+        <TarjetaValor icon="check-circle" title="Para cada estilo" text="Lacias, onduladas, curly crochet, tape y de clip." />
         <TarjetaValor icon="heart" title="Tonos que combinan" text="Negro, castaño y rubio para mezclar con tu color real." />
         <TarjetaValor icon="whatsapp" title="Asesoría por WhatsApp" text="¿No sabes qué tono elegir? Te ayudamos a decidir." />
       </div>
@@ -160,14 +164,18 @@ function HistoriaTeaser() {
   return (
     <Seccion>
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
-        <BloqueFoto ratio="1 / 1" label="Foto del equipo" />
+        <BloqueFoto
+          ratio="1 / 1"
+          foto="/tonos/inicio-ondas.jpg"
+          alt="Extensiones onduladas en rubio, rosa, castaño y perla"
+        />
         <div className="flex flex-col gap-3.5">
           <Marbete>Nuestra historia</Marbete>
           <h2 className="m-0 text-[22px] font-extrabold tracking-[-0.01em] text-text-strong sm:text-[26px] lg:text-[30px]">
             Detrás de Lizzy &amp; Stephy
           </h2>
           <p className="m-0 max-w-[480px] text-[15px] font-medium leading-[1.6] text-text-muted">
-            Elegimos cabello remy de calidad y lo ofrecemos en los tonos que más se piden, con asesoría cercana
+            Elegimos extensiones de calidad y las ofrecemos en los tonos que más se piden, con asesoría cercana
             cuando no sabes cuál elegir.
           </p>
           <div>

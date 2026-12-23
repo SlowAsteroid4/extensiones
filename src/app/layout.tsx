@@ -14,7 +14,7 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: "Lizzy & Stephy · Extensiones",
-  description: "Tienda de extensiones de cabello 100% natural.",
+  description: "Tienda de extensiones de cabello.",
 };
 
 // Barra del navegador móvil a juego con --color-fondo-pagina de cada tema.
