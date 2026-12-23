@@ -239,9 +239,12 @@ pagar con MercadoPago la gente regresaría a la URL vieja `*.vercel.app`:
 - **Entrar al panel:** `https://www.lys-extensiones.com/login` con su correo y
   contraseña de administradora → la lleva a `/admin`.
 - **Cargar un producto:** Panel → **Productos** → **Nuevo** → nombre del tono,
-  familia, tipo, descripción, fotos (hasta 12), categoría y al menos una
-  variante (largo, precio, existencias) → Guardar. Aparece en la tienda al
-  instante.
+  familia, tipo, descripción, fotos (hasta 12), categoría → Guardar. Aparece en
+  la tienda al instante. Las variantes (largo, precio, existencias) son
+  opcionales: sin ellas el tono sale con "Precio por WhatsApp".
+- **Ver cuánta gente te escribe desde la página:** Panel → **Clientas** — cuántas
+  veces tocaron un botón de WhatsApp y qué tonos piden más. Cuenta el botón, no
+  el mensaje: puede que alguien abra WhatsApp y no lo mande.
 - **Cambiar precio o existencias:** Productos → botón de edición rápida de la
   fila → corrige → Guardar.
 - **Pausar un producto** (se acabó, ya no se vende): el interruptor "Activo"
@@ -251,6 +254,13 @@ pagar con MercadoPago la gente regresaría a la URL vieja `*.vercel.app`:
   Al entrar a un pedido está el detalle completo y el **contacto de la
   compradora**, con botón directo de **WhatsApp** para coordinar la entrega.
 - **Testimonios:** Panel → **Testimonios** (crear, ordenar, activar/ocultar).
+
+### Encender la compra en línea
+
+La tienda sale como **catálogo digital**: sin precios ni carrito. Para vender en
+línea hace falta, en este orden: precios y existencias cargados, MercadoPago real
+(sección 2) y, en Vercel, `NEXT_PUBLIC_COMPRA_EN_LINEA` = `si` + redesplegar.
+Para volver a catálogo: borrar esa variable y redesplegar.
 
 ### Para quien toque el código
 

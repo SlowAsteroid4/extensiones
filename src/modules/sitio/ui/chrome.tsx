@@ -7,6 +7,7 @@
 import { useState } from "react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
+import { compraEnLinea } from "@/shared/config/tienda";
 import { Icono } from "@/shared/ui/icono";
 import { SelectorTema } from "@/shared/ui/selector-tema";
 import { BotonWhatsApp } from "@/modules/catalogo/ui/boton-whatsapp";
@@ -69,18 +70,20 @@ export function EncabezadoSitio() {
           >
             <Icono name="user" size={20} />
           </NextLink>
-          <NextLink
-            href="/carrito"
-            aria-label="Carrito"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-superficie text-secundario"
-          >
-            <Icono name="cart" size={20} />
-            {totalPiezas > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill border-2 border-fondo bg-inverso px-[5px] text-[11px] font-bold leading-none text-sobre-inverso">
-                {totalPiezas}
-              </span>
-            )}
-          </NextLink>
+          {compraEnLinea() && (
+            <NextLink
+              href="/carrito"
+              aria-label="Carrito"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-superficie text-secundario"
+            >
+              <Icono name="cart" size={20} />
+              {totalPiezas > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill border-2 border-fondo bg-inverso px-[5px] text-[11px] font-bold leading-none text-sobre-inverso">
+                  {totalPiezas}
+                </span>
+              )}
+            </NextLink>
+          )}
           <button
             type="button"
             onClick={() => setAbierto((v) => !v)}

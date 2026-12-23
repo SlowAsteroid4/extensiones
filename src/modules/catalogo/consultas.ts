@@ -15,7 +15,11 @@ export interface FiltrosProductos {
 // agrega una condición; el resultado cumple todas.
 export function construirWhereProductos(filtros: FiltrosProductos): Prisma.ProductoWhereInput {
   const where: Prisma.ProductoWhereInput = { activo: true };
-  if (filtros.familia) where.familia_tono = filtros.familia;
+  // Un tono puede verse en varios colores: basta con que la familia sea la
+  // principal o una de las extra.
+  if (filtros.familia) {
+    where.OR = [{ familia_tono: filtros.familia }, { familias_extra: { has: filtros.familia } }];
+  }
   if (filtros.tipo) where.tipo = filtros.tipo;
   if (filtros.categoria) where.categoria = { slug: filtros.categoria };
   if (filtros.largo !== undefined) {
@@ -38,7 +42,9 @@ export function listarProductos(filtros: FiltrosProductos) {
       id: true,
       nombre_tono: true,
       slug: true,
+      clave: true,
       familia_tono: true,
+      familias_extra: true,
       tipo: true,
       fotos: true,
       categoria: { select: { id: true, nombre: true, slug: true } },
@@ -52,12 +58,16 @@ export function listarProductos(filtros: FiltrosProductos) {
 
 // H02: los filtros solo ofrecen valores EXISTENTES en el catálogo activo.
 export async function obtenerFacetas() {
-  const [familias, tipos, largos] = await Promise.all([
+  const [familias, extras, tipos, largos] = await Promise.all([
     prisma.producto.findMany({
       where: { activo: true },
       distinct: ["familia_tono"],
       select: { familia_tono: true },
       orderBy: { familia_tono: "asc" },
+    }),
+    prisma.producto.findMany({
+      where: { activo: true, NOT: { familias_extra: { isEmpty: true } } },
+      select: { familias_extra: true },
     }),
     prisma.producto.findMany({
       where: { activo: true },
@@ -74,7 +84,9 @@ export async function obtenerFacetas() {
   ]);
 
   return {
-    familias: familias.map((f) => f.familia_tono),
+    familias: [
+      ...new Set([...familias.map((f) => f.familia_tono), ...extras.flatMap((e) => e.familias_extra)]),
+    ],
     tipos: tipos.map((t) => t.tipo),
     largos: largos.map((l) => l.largo_pulgadas),
   };

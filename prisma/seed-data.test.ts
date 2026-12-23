@@ -3,7 +3,7 @@
 // (query de conteos en el handoff).
 import { describe, expect, it } from "vitest";
 import { FAMILIAS_TONO, LARGOS_DISPONIBLES } from "../src/shared/validacion/familias";
-import { CATEGORIAS_SEED, PRODUCTOS_SEED, TESTIMONIOS_SEED } from "./seed-data";
+import { CATEGORIAS_SEED, FAMILIAS_SEED, PRODUCTOS_SEED, TESTIMONIOS_SEED } from "./seed-data";
 
 describe("integridad del seed", () => {
   it("tiene al menos 70 productos", () => {
@@ -13,7 +13,8 @@ describe("integridad del seed", () => {
   it("cubre exactamente las 5 familias de tono del piloto", () => {
     const familias = new Set(PRODUCTOS_SEED.map((p) => p.familia_tono));
     expect(familias.size).toBe(5);
-    expect([...familias].sort()).toEqual([...FAMILIAS_TONO].sort());
+    expect([...familias].sort()).toEqual([...FAMILIAS_SEED].sort());
+    for (const familia of familias) expect(FAMILIAS_TONO).toContain(familia);
   });
 
   it("cada producto tiene exactamente 3 variantes con largos distintos de {18, 20, 22, 24}", () => {

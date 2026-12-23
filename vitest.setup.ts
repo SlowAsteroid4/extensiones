@@ -11,3 +11,6 @@ process.env.AUTH_SECRET ??= "secret-solo-para-tests";
 // secreto de webhook de fixture — NUNCA credenciales reales.
 process.env.PASARELA_PROVIDER = "fake";
 process.env.MERCADOPAGO_WEBHOOK_SECRET ??= "test-secret-local-only";
+// La suite prueba la compra completa; el modo catálogo (compra apagada, que es
+// como sale a producción) tiene sus propios tests.
+process.env.NEXT_PUBLIC_COMPRA_EN_LINEA = "si";

@@ -108,15 +108,28 @@ describe("H15 · crear producto", () => {
     expect(facetasDespues.tipos).toContain(TIPO_NUEVO);
   });
 
-  it("obligatorios faltantes o sin variantes → 400 con errores POR CAMPO", async () => {
+  it("sin variantes → 201: tono de catálogo, visible y sin precio", async () => {
     const res = await postProductoAdmin(
-      json("/api/admin/productos", "POST", { tipo: TIPO_NUEVO, variantes: [] })
+      json("/api/admin/productos", "POST", { ...PRODUCTO_VALIDO, nombre_tono: "Sin Precio Test", variantes: [] })
+    );
+    expect(res.status).toBe(201);
+    const publicos = await listarProductos({ q: "Sin Precio Test" });
+    expect(publicos).toHaveLength(1);
+    expect(publicos[0].variantes).toEqual([]);
+  });
+
+  it("obligatorios faltantes o variante inválida → 400 con errores POR CAMPO", async () => {
+    const res = await postProductoAdmin(
+      json("/api/admin/productos", "POST", {
+        tipo: TIPO_NUEVO,
+        variantes: [{ largo_pulgadas: 20, precio_mxn: 0, existencias: 1 }],
+      })
     );
     expect(res.status).toBe(400);
     const cuerpo = await res.json();
     const campos = cuerpo.errores.map((e: { campo: string }) => e.campo);
     expect(campos).toContain("nombre_tono");
-    expect(campos).toContain("variantes");
+    expect(campos).toContain("variantes.0.precio_mxn");
     expect(campos).toContain("categoria_id");
   });
 

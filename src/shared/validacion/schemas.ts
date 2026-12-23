@@ -172,7 +172,8 @@ export const productoCrearSchema = z.object({
   fotos: z.array(z.string().min(1)).max(12).default([]),
   categoria_id: z.string().min(1, "categoria_id es requerido"),
   activo: z.boolean().default(true),
-  variantes: z.array(varianteNuevaSchema).min(1, "Se requiere al menos 1 variante"),
+  // Vacío = tono de catálogo: se ve en la tienda y el precio se pide por WhatsApp.
+  variantes: z.array(varianteNuevaSchema).default([]),
 });
 
 // H16/H19: edición parcial + operaciones sobre variantes (agregar/editar/quitar).

@@ -21,7 +21,7 @@ describe("construirWhereProductos (unit, H02 AND estricto)", () => {
   it("2 filtros → 2 condiciones además de activo", () => {
     expect(construirWhereProductos({ familia: "rubios", tipo: "clip" })).toEqual({
       activo: true,
-      familia_tono: "rubios",
+      OR: [{ familia_tono: "rubios" }, { familias_extra: { has: "rubios" } }],
       tipo: "clip",
     });
   });
@@ -37,7 +37,7 @@ describe("construirWhereProductos (unit, H02 AND estricto)", () => {
       })
     ).toEqual({
       activo: true,
-      familia_tono: "rubios",
+      OR: [{ familia_tono: "rubios" }, { familias_extra: { has: "rubios" } }],
       tipo: "clip",
       categoria: { slug: "extensiones-de-clip" },
       variantes: { some: { largo_pulgadas: 20 } },
@@ -126,6 +126,46 @@ describe("catálogo (integración con DB de test)", () => {
     expect(testimonios).toHaveLength(6);
     expect(testimonios.every((t) => t.activo)).toBe(true);
     expect(testimonios.map((t) => t.orden)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});
+
+describe("tono con varios colores (integración)", () => {
+  const ID = "prod_test_dos_colores";
+
+  beforeAll(async () => {
+    await prisma.producto.deleteMany({ where: { id: ID } });
+    await prisma.producto.create({
+      data: {
+        id: ID,
+        nombre_tono: "Tono de Prueba Dos Colores",
+        slug: "tono-de-prueba-dos-colores-test",
+        clave: "ZZ-01",
+        familia_tono: "castaños",
+        familias_extra: ["degradados"],
+        tipo: "clip",
+        descripcion: "Solo para tests.",
+        fotos: [],
+        categoria_id: "cat_clip",
+      },
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.producto.deleteMany({ where: { id: ID } });
+  });
+
+  it("sale al filtrar por su color principal y por el extra", async () => {
+    for (const familia of ["castaños", "degradados"]) {
+      const ids = (await listarProductos({ familia })).map((p) => p.id);
+      expect(ids).toContain(ID);
+    }
+    expect((await listarProductos({ familia: "negros" })).map((p) => p.id)).not.toContain(ID);
+  });
+
+  it("el color extra aparece en las facetas, sin repetirse", async () => {
+    const { familias } = await obtenerFacetas();
+    expect(familias).toContain("degradados");
+    expect(new Set(familias).size).toBe(familias.length);
   });
 });
 

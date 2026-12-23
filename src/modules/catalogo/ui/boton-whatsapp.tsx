@@ -1,41 +1,47 @@
 "use client";
-// CTA de WhatsApp = para DUDAS (regla vinculante 3.D). Número vía
-// NEXT_PUBLIC_WHATSAPP_NUMERO; si falta, el botón NO se renderiza.
+// CTA de WhatsApp = para DUDAS (regla vinculante 3.D). El número es el de la
+// empresa (shared/config/tienda). Cada toque se cuenta, salvo contar={false}.
 // Si WhatsApp no abre (popup bloqueado) → toast con número copiable (A1).
 import { useState } from "react";
 import { Boton } from "@/shared/ui/boton";
 import { Toast, ToastDock } from "@/shared/ui/feedback";
-
-const NUMERO = process.env.NEXT_PUBLIC_WHATSAPP_NUMERO;
-
-function formatearNumeroVisible(numero: string): string {
-  const digitos = numero.replace(/\D/g, "").replace(/^52/, "");
-  return digitos.replace(/(\d{2})(\d{4})(\d{4})/, "$1 $2 $3");
-}
+import { numeroVisible } from "@/shared/config/tienda";
+import { registrarToque } from "@/modules/toques/registrar";
+import type { OrigenToque } from "@/shared/validacion/toques";
+import { ligaWhatsApp, MENSAJE_AYUDA } from "./mensajes";
 
 export function BotonWhatsApp({
-  mensaje,
+  mensaje = MENSAJE_AYUDA,
   etiqueta = "¿Dudas de tono? Escríbenos",
   size = "md",
   fullWidth = true,
+  contar = true,
+  origen = "ayuda",
+  productos,
 }: {
   /** texto prellenado del chat */
   mensaje?: string;
   etiqueta?: string;
   size?: "sm" | "md" | "lg";
   fullWidth?: boolean;
+  /** false para mensajes que no son de alguien nuevo (ej. coordinar una entrega) */
+  contar?: boolean;
+  origen?: OrigenToque;
+  /** ids de los tonos que lleva el mensaje */
+  productos?: string[];
 }) {
   const [toastVisible, setToastVisible] = useState(false);
   const [copiado, setCopiado] = useState(false);
-  if (!NUMERO) return null;
 
-  const digitos = NUMERO.replace(/\D/g, "");
-  const url = `https://wa.me/${digitos}${mensaje ? `?text=${encodeURIComponent(mensaje)}` : ""}`;
-  const visible = formatearNumeroVisible(NUMERO);
+  const visible = numeroVisible();
 
   const abrir = () => {
-    const ventana = window.open(url, "_blank", "noopener,noreferrer");
-    if (!ventana) setToastVisible(true);
+    if (contar) registrarToque(origen, productos);
+    // Con "noopener" window.open SIEMPRE devuelve null y el aviso de "no pudimos
+    // abrir" salía aunque sí abriera; se corta el opener a mano.
+    const ventana = window.open(ligaWhatsApp(mensaje), "_blank");
+    if (ventana) ventana.opener = null;
+    else setToastVisible(true);
   };
 
   const copiar = async () => {

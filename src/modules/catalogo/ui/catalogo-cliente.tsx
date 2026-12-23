@@ -17,6 +17,7 @@ import {
   SeccionTestimonios,
   type GrupoFiltro,
 } from "@/shared/ui/producto";
+import { etiquetaFamilia } from "@/shared/validacion/familias";
 import { HojaFiltros } from "@/shared/ui/organismos";
 import { useCarrito } from "@/modules/compra/ui/carrito-contexto";
 import { useFavoritos } from "@/modules/cuenta/ui/favoritos-contexto";
@@ -182,7 +183,7 @@ export function CatalogoCliente({
       {
         key: "familia",
         label: "Familia de tono",
-        options: facetas.familias.map((f) => ({ value: f, label: capitalizar(f) })),
+        options: facetas.familias.map((f) => ({ value: f, label: etiquetaFamilia(f) })),
       },
       { key: "tipo", label: "Tipo", options: facetas.tipos.map((t) => ({ value: t, label: capitalizar(t) })) },
       {
@@ -281,7 +282,7 @@ export function CatalogoCliente({
               key={p.id}
               name={p.nombre_tono}
               largo={variante ? etiquetaLargo(variante.largo_pulgadas) : undefined}
-              priceCentavos={variante?.precio_mxn ?? 0}
+              priceCentavos={variante?.precio_mxn ?? null}
               category={p.categoria.nombre}
               categoryHref={`/categoria/${p.categoria.slug}`}
               href={`/producto/${p.slug}`}
@@ -308,7 +309,7 @@ export function CatalogoCliente({
         <EstadoVacio
           icon="search"
           title="No encontramos productos con esa combinación"
-          message="Prueba con menos filtros o cambia el largo."
+          message="Prueba con menos filtros o busca otro tono."
           actionLabel="Limpiar filtros"
           onAction={() => aplicarFiltros({})}
         />

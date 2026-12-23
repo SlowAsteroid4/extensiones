@@ -7,9 +7,9 @@ import { useRouter } from "next/navigation";
 import { EstadoVacio, Esqueleto } from "@/shared/ui/feedback";
 import { BarraSuperior, CardProducto } from "@/shared/ui/producto";
 import { useCarrito } from "@/modules/compra/ui/carrito-contexto";
+import { etiquetaFamilia } from "@/shared/validacion/familias";
 import { useFavoritos } from "./favoritos-contexto";
 import {
-  capitalizar,
   etiquetaLargo,
   productoAgotado,
   varianteRepresentativa,
@@ -118,8 +118,8 @@ export function FavoritosPagina() {
                     key={p.id}
                     name={p.nombre_tono}
                     largo={variante ? etiquetaLargo(variante.largo_pulgadas) : undefined}
-                    priceCentavos={variante?.precio_mxn ?? 0}
-                    category={capitalizar(p.familia_tono)}
+                    priceCentavos={variante?.precio_mxn ?? null}
+                    category={etiquetaFamilia(p.familia_tono)}
                     href={`/producto/${p.slug}`}
                     image={p.fotos[0]}
                     soldOut={productoAgotado(p)}

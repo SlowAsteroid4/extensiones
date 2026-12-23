@@ -3,6 +3,8 @@
 // Selector de largo con precio por variante; agotadas VISIBLES y no
 // comprables; precio y existencias siguen a la variante seleccionada;
 // agregar respeta stock; corazón → favorito optimista (sin sesión → C5).
+// Modo catálogo (o tono sin variantes): en lugar de precio y carrito, un botón
+// que abre WhatsApp con el tono ya escrito.
 import { useState } from "react";
 import { Boton, BotonIcono } from "@/shared/ui/boton";
 import { Precio } from "@/shared/ui/datos";
@@ -11,6 +13,10 @@ import { SelectorVariantes } from "@/shared/ui/formularios";
 import { formatearPrecioMXN } from "@/shared/precio/formatear";
 import { useCarrito } from "@/modules/compra/ui/carrito-contexto";
 import { useFavoritos } from "@/modules/cuenta/ui/favoritos-contexto";
+import { compraEnLinea } from "@/shared/config/tienda";
+import { etiquetaFamilia } from "@/shared/validacion/familias";
+import { BotonWhatsApp } from "./boton-whatsapp";
+import { mensajeDeTono } from "./mensajes";
 import { EncabezadoConCarrito } from "./encabezado-con-carrito";
 import { capitalizar, etiquetaLargo, productoAgotado, type FichaAPI } from "./tipos";
 
@@ -23,6 +29,7 @@ export function FichaCliente({ producto }: { producto: FichaAPI }) {
   );
   const seleccionada = producto.variantes.find((v) => v.id === varianteId);
   const agotado = productoAgotado(producto);
+  const seVende = compraEnLinea() && producto.variantes.length > 0;
   const sinCompra = !seleccionada || seleccionada.existencias === 0;
 
   const opciones = producto.variantes.map((v) => ({
@@ -50,38 +57,54 @@ export function FichaCliente({ producto }: { producto: FichaAPI }) {
       <EncabezadoProducto
         name={producto.nombre_tono}
         tipo={capitalizar(producto.tipo)}
-        familia={capitalizar(producto.familia_tono)}
+        familia={etiquetaFamilia(producto.familia_tono)}
       />
-      <div className="flex items-center gap-3">
-        <Precio centavos={seleccionada?.precio_mxn ?? producto.variantes[0]?.precio_mxn ?? 0} size="lg" />
-        <span
-          className={[
-            "text-[13px] font-semibold",
-            seleccionada && seleccionada.existencias > 0 ? "text-success" : "text-error",
-          ].join(" ")}
-        >
-          {seleccionada && seleccionada.existencias > 0
-            ? `${seleccionada.existencias} disponibles`
-            : "Sin existencias"}
-        </span>
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-eyebrow font-bold uppercase tracking-[0.08em] text-text-muted">Largo</span>
-        <SelectorVariantes
-          options={opciones}
-          value={varianteId}
-          onChange={setVarianteId}
-          formatearPrecio={formatearPrecioMXN}
-        />
-      </div>
+      {seVende ? (
+        <>
+          <div className="flex items-center gap-3">
+            <Precio centavos={seleccionada?.precio_mxn ?? producto.variantes[0]?.precio_mxn ?? 0} size="lg" />
+            <span
+              className={[
+                "text-[13px] font-semibold",
+                seleccionada && seleccionada.existencias > 0 ? "text-success" : "text-error",
+              ].join(" ")}
+            >
+              {seleccionada && seleccionada.existencias > 0
+                ? `${seleccionada.existencias} disponibles`
+                : "Sin existencias"}
+            </span>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-eyebrow font-bold uppercase tracking-[0.08em] text-text-muted">Largo</span>
+            <SelectorVariantes
+              options={opciones}
+              value={varianteId}
+              onChange={setVarianteId}
+              formatearPrecio={formatearPrecioMXN}
+            />
+          </div>
+        </>
+      ) : (
+        <span className="text-[15px] font-semibold text-text-strong">Precio, largos y disponibilidad por WhatsApp</span>
+      )}
       {producto.descripcion && (
         <p className="m-0 text-[14px] font-medium leading-[1.55] text-text-muted">{producto.descripcion}</p>
       )}
       <div className="mt-1 flex items-center gap-2.5">
         <div className="flex-1">
-          <Boton variant="primary" size="lg" fullWidth icon="cart" disabled={sinCompra} onClick={alAgregar}>
-            Agregar al carrito
-          </Boton>
+          {seVende ? (
+            <Boton variant="primary" size="lg" fullWidth icon="cart" disabled={sinCompra} onClick={alAgregar}>
+              Agregar al carrito
+            </Boton>
+          ) : (
+            <BotonWhatsApp
+              size="lg"
+              etiqueta="Pedir precio"
+              mensaje={mensajeDeTono(producto)}
+              origen="tono"
+              productos={[producto.id]}
+            />
+          )}
         </div>
         <BotonIcono
           icon="heart"
